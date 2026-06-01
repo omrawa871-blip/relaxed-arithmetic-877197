@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Sistem Laporan - Manajemen Pekerjaan, Invoice & DO</title>
+    
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1e293b">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Sistem Laporan">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%231e293b'/%3E%3Ctext x='50' y='67' font-size='50' text-anchor='middle' fill='white' font-family='Arial'%3E📋%3C/text%3E%3C/svg%3E">
+    
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { -webkit-tap-highlight-color: transparent; }
+        body { transition: background-color 0.3s ease, color 0.2s ease; }
+        body.dark { background: #0f172a !important; color: #e2e8f0; }
+        body.dark .glass-card { background: #1e293b !important; border-color: #334155 !important; }
+        body.dark input, body.dark textarea, body.dark select { background-color: #0f172a !important; border-color: #475569 !important; color: #f1f5f9 !important; }
+        body.dark .bg-gray-50, body.dark .bg-gray-100 { background-color: #1e293b !important; }
+        body.dark .border-gray-200, body.dark .border-gray-300 { border-color: #334155 !important; }
+        body.dark .text-gray-600, body.dark .text-gray-500, body.dark .text-gray-700 { color: #cbd5e1 !important; }
+        body.dark .bg-white { background-color: #1e293b !important; }
+        body.dark table tr { border-color: #334155; }
+        body.dark .bg-orange-50 { background-color: #332211 !important; }
+        body.dark .bg-purple-50 { background-color: #221133 !important; }
+        body.dark .bg-emerald-50 { background-color: #112233 !important; }
+        body.dark .bg-teal-50 { background-color: #112233 !important; }
+        .glass-card { backdrop-filter: blur(2px); background: rgba(255, 255, 255, 0.96); border-radius: 1.75rem; box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.08); transition: all 0.2s ease; }
+        .tab-btn { transition: all 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1); font-weight: 600; }
+        .tab-btn.active-tab { background: rgba(255,255,255,0.25) !important; backdrop-filter: blur(8px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); border-bottom: 2px solid white; transform: translateY(-2px); opacity: 1 !important; }
+        body.dark .tab-btn.active-tab { background: rgba(255,255,255,0.15) !important; }
+        .tab-btn:active { transform: scale(0.96); }
+        input, textarea, select { font-size: 15px !important; transition: all 0.2s; }
+        input:focus, textarea:focus, select:focus { outline: none; border-color: #3b82f6 !important; box-shadow: 0 0 0 3px rgba(59,130,246,0.2); }
+        .img-preview, .do-img-preview { max-width: 100%; max-height: 96px; object-fit: cover; border-radius: 16px; border: 1px solid rgba(0,0,0,0.05); }
+        button:active { transform: scale(0.96); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        #toast-notif { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(20px); background: #1f2937; color: white; padding: 10px 20px; border-radius: 100px; font-size: 12px; font-weight: 500; z-index: 999; opacity: 0; transition: opacity 0.2s, transform 0.2s; pointer-events: none; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+        body.dark #toast-notif { background: #0f172a; border: 1px solid #475569; }
+        #toast-notif.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .fab-reset { position: fixed; bottom: 20px; right: 20px; background: #ef4444; color: white; width: 52px; height: 52px; border-radius: 28px; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 14px rgba(0,0,0,0.25); cursor: pointer; z-index: 50; border: none; }
+        .fab-reset:active { transform: scale(0.92); }
+        .install-btn { position: fixed; bottom: 20px; left: 20px; background: #3b82f6; color: white; width: 52px; height: 52px; border-radius: 28px; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 14px rgba(0,0,0,0.25); cursor: pointer; z-index: 50; border: none; }
+        .install-btn:active { transform: scale(0.92); }
+        .install-btn.hidden { display: none; }
+        @media print { 
+            body { background: white !important; } 
+            .pdf-no-print { display: none !important; } 
+            .printable-area { background: white !important; box-shadow: none !important; } 
+            .glass-card { background: white !important; } 
+            .tab-btn, nav, .fab-reset, .install-btn, #toast-notif { display: none !important; } 
+            img { max-height: 70px !important; } 
+            input, textarea { border: 1px solid #ccc !important; background: white !important; color: black !important; }
+        }
+        .help-tip { cursor: pointer; }
+        .rich-label { font-weight: 600; font-size: 0.7rem; letter-spacing: 0.5px; color: #4b5563; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+        body.dark .rich-label { color: #cbd5e1; }
+        .offline-badge { position: fixed; top: 0; left: 0; right: 0; background: #ef4444; color: white; text-align: center; font-size: 10px; padding: 4px; z-index: 100; transform: translateY(-100%); transition: transform 0.3s; }
+        .offline-badge.show { transform: translateY(0); }
+        .loading-indicator {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            z-index: 1000;
+            display: none;
+            font-size: 14px;
+        }
+        .loading-indicator.show { display: block; }
+        .worker-item {
+            transition: all 0.2s ease;
+        }
+        .worker-item:hover {
+            background: rgba(59,130,246,0.1);
+        }
+        .btn-simpan-invoice {
+            background: #059669;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+        .btn-simpan-invoice:hover { background: #047857; }
+        .btn-hapus-invoice {
+            background: #dc2626;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+        .btn-hapus-invoice:hover { background: #b91c1c; }
+    </style>
+</head>
+<body class="p-4 md:p-6 max-w-3xl mx-auto pb-28 relative">
+
+    <div id="offline-badge" class="offline-badge"><i class="fas fa-wifi-slash mr-1"></i> Mode Offline - Data tetap tersimpan</div>
+    <div id="toast-notif"><i class="fas fa-check-circle mr-2"></i> Tersimpan</div>
+    <div id="loading-indicator" class="loading-indicator"><i class="fas fa-spinner fa-spin mr-2"></i> Memproses...</div>
+
+    <button id="install-btn" class="install-btn hidden pdf-no-print" title="Install Aplikasi ke Homescreen"><i class="fas fa-download text-xl"></i></button>
+
+    <header class="glass-card p-5 mb-5 pdf-no-print border border-white/30 shadow-md">
+        <div class="flex items-center justify-between flex-wrap gap-3">
+            <div>
+                <h1 class="text-xl font-extrabold bg-gradient-to-r from-slate-700 to-gray-800 bg-clip-text text-transparent">
+                    <i class="fas fa-file-alt mr-2 text-slate-600"></i>Sistem Laporan
+                </h1>
+                <p class="text-[11px] text-gray-500 mt-1 flex items-center gap-2">
+                    <i class="fas fa-clipboard-list"></i> Kelola Pekerjaan, Invoice, Penawaran & Delivery Order
+                </p>
+            </div>
+            <div class="flex gap-2">
+                <button id="darkmode-toggle" class="bg-gray-200 dark:bg-gray-700 p-2 rounded-full w-9 h-9 flex items-center justify-center shadow-sm transition">
+                    <i class="fas fa-moon text-gray-700 dark:text-yellow-300"></i>
+                </button>
+                <button id="help-btn" class="bg-blue-100 dark:bg-blue-900/40 p-2 rounded-full w-9 h-9 flex items-center justify-center help-tip">
+                    <i class="fas fa-question text-blue-600 dark:text-blue-300"></i>
+                </button>
+                <button id="export-data" class="bg-indigo-100 dark:bg-indigo-900/40 p-2 rounded-full w-9 h-9 flex items-center justify-center" title="Export Data">
+                    <i class="fas fa-download text-indigo-600 dark:text-indigo-300"></i>
+                </button>
+                <button id="import-data" class="bg-emerald-100 dark:bg-emerald-900/40 p-2 rounded-full w-9 h-9 flex items-center justify-center" title="Import Data">
+                    <i class="fas fa-upload text-emerald-600 dark:text-emerald-300"></i>
+                </button>
+                <span id="status-save" class="text-[10px] bg-emerald-100 text-emerald-700 px-3 py-1.5 rounded-full font-semibold hidden shadow-inner"><i class="fas fa-check-circle mr-1"></i> Tersimpan</span>
+            </div>
+        </div>
+    </header>
+
+    <nav class="flex overflow-x-auto gap-2 pb-3 mb-5 no-scrollbar snap-x pdf-no-print">
+        <button id="btn-laporan" data-target="section-laporan" class="tab-btn active-tab flex-shrink-0 min-w-[100px] px-4 py-3 rounded-2xl text-sm font-bold shadow-sm bg-blue-600 text-white flex items-center justify-center gap-2"><i class="fas fa-clipboard-list"></i> Laporan</button>
+        <button id="btn-invoice" data-target="section-invoice" class="tab-btn flex-shrink-0 min-w-[100px] px-4 py-3 rounded-2xl text-sm font-semibold shadow-sm bg-orange-500 text-white opacity-80 flex items-center justify-center gap-2"><i class="fas fa-file-invoice-dollar"></i> Invoice</button>
+        <button id="btn-upah" data-target="section-upah" class="tab-btn flex-shrink-0 min-w-[100px] px-4 py-3 rounded-2xl text-sm font-semibold shadow-sm bg-teal-600 text-white opacity-80 flex items-center justify-center gap-2"><i class="fas fa-users"></i> Upah</button>
+        <button id="btn-penawaran" data-target="section-penawaran" class="tab-btn flex-shrink-0 min-w-[100px] px-4 py-3 rounded-2xl text-sm font-semibold shadow-sm bg-purple-600 text-white opacity-80 flex items-center justify-center gap-2"><i class="fas fa-file-signature"></i> Penawaran</button>
+        <button id="btn-do" data-target="section-do" class="tab-btn flex-shrink-0 min-w-[100px] px-4 py-3 rounded-2xl text-sm font-semibold shadow-sm bg-emerald-600 text-white opacity-80 flex items-center justify-center gap-2"><i class="fas fa-truck-fast"></i> Delivery</button>
+    </nav>
+
+    <main>
+        <!-- LAPORAN PEKERJAAN -->
+        <section id="section-laporan" class="main-section section-card glass-card p-5 printable-area block">
+            <div class="flex flex-wrap justify-between items-center mb-5 border-b border-gray-200 pb-3">
+                <h2 class="text-lg font-bold text-blue-900 flex items-center gap-2"><i class="fas fa-cctv"></i> Laporan Pekerjaan</h2>
+                <button onclick="cetakLaporanStatis()" class="bg-gray-800 text-white text-xs px-4 py-2 rounded-full shadow-md pdf-no-print"><i class="fas fa-print"></i> Cetak PDF</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
+                <div><label class="rich-label"><i class="fas fa-building"></i> Nama Perusahaan</label><input type="text" id="lap-nama-perusahaan" placeholder="PT. Marine Solution" class="auto-save w-full p-2 border rounded-xl"></div>
+                <div><label class="rich-label"><i class="fas fa-ship"></i> Nama Kapal</label><input type="text" id="lap-nama-kapal" placeholder="MV. Karya Samudra" class="auto-save w-full p-2 border rounded-xl"></div>
+                <div><label class="rich-label"><i class="fas fa-calendar-alt"></i> Tanggal</label><input type="date" id="lap-tanggal" class="auto-save w-full p-2 border rounded-xl"></div>
+            </div>
+            <h3 class="text-sm font-bold text-gray-700 mb-3 flex items-center gap-2"><i class="fas fa-images text-blue-500"></i> Dokumentasi & Hasil Pekerjaan</h3>
+            <div id="laporan-rows" class="space-y-4 mb-5"></div>
+            <button id="btn-tambah-laporan" class="w-full sm:w-auto bg-blue-600 text-white text-sm px-5 py-3 rounded-xl font-semibold shadow-md pdf-no-print"><i class="fas fa-plus-circle"></i> Tambah Dokumentasi</button>
+        </section>
+
+        <!-- INVOICE -->
+        <section id="section-invoice" class="main-section section-card glass-card p-5 hidden printable-area">
+            <div class="flex flex-wrap justify-between items-center mb-5 border-b border-orange-200 pb-3">
+                <h2 class="text-lg font-bold text-orange-700"><i class="fas fa-receipt"></i> Invoice Tagihan</h2>
+                <button onclick="cetakInvoiceStatis()" class="bg-gray-800 text-white text-xs px-4 py-2 rounded-full shadow-md pdf-no-print"><i class="fas fa-print"></i> Cetak PDF</button>
+            </div>
+            
+            <!-- Pilihan Invoice -->
+            <div class="bg-teal-50 rounded-2xl p-3 mb-4 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex-1 min-w-[200px]">
+                    <label class="rich-label text-teal-700"><i class="fas fa-folder-open"></i> Pilih Invoice</label>
+                    <select id="invoice-selector" class="w-full p-2 border rounded-xl text-sm">
+                        <option value="current">+ Buat Invoice Baru</option>
+                    </select>
+                </div>
+                <button id="hapus-invoice-btn" class="btn-hapus-invoice pdf-no-print mt-5"><i class="fas fa-trash"></i> Hapus Invoice</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+                <div><label class="rich-label">No. Invoice</label><input type="text" id="inv-no" placeholder="INV/2026/0021" class="auto-save w-full p-2 border rounded-xl"></div>
+                <div><label class="rich-label">Nama Perusahaan Client</label><input type="text" id="inv-nama-perusahaan" placeholder="PT. Marine Logistik" class="auto-save w-full p-2 border rounded-xl"></div>
+                <div><label class="rich-label">Nama Kapal</label><input type="text" id="inv-nama-kapal" placeholder="MV. Nusantara" class="auto-save w-full p-2 border rounded-xl"></div>
+                <div><label class="rich-label">Tanggal Jatuh Tempo</label><input type="date" id="inv-tempo" class="auto-save w-full p-2 border rounded-xl"></div>
+                <div class="sm:col-span-2"><label class="rich-label"><i class="fas fa-building"></i> Alamat Perusahaan</label><textarea id="inv-alamat" placeholder="Jl. Raya Pelabuhan No. 123, Surabaya" class="auto-save w-full p-2 border rounded-xl" rows="2"></textarea></div>
+            </div>
+            
+            <!-- Item Invoice -->
+            <div class="overflow-x-auto rounded-2xl border mb-4">
+                <table class="min-w-[500px] w-full">
+                    <thead><tr class="bg-orange-50 text-[11px] font-bold"><th class="p-2">Deskripsi Produk/Jasa</th><th class="p-2 text-center">Qty</th><th class="p-2 text-right">Harga (Rp)</th><th class="p-2 text-right">Total</th><th class="p-2 pdf-no-print"></th></tr></thead>
+                    <tbody id="inv-rows"></tbody>
+                </table>
+            </div>
+            
+            <div class="flex flex-wrap justify-between items-center mb-4">
+                <div class="flex gap-2">
+                    <button id="btn-tambah-inv" class="bg-orange-500 text-white px-4 py-2 rounded-xl pdf-no-print"><i class="fas fa-plus"></i> Tambah Item</button>
+                    <button id="btn-simpan-invoice" class="btn-simpan-invoice pdf-no-print"><i class="fas fa-save"></i> Simpan Invoice</button>
+                </div>
+                <div class="bg-orange-50 px-4 py-2 rounded-2xl">
+                    <span class="font-bold">Total Invoice:</span> 
+                    <span id="inv-grandtotal" class="text-xl font-extrabold text-orange-600">Rp 0</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4 pt-4 border-t">
+                <div class="p-3 bg-gray-50 rounded-2xl">
+                    <h4 class="font-bold mb-2">Informasi Pembayaran</h4>
+                    <input type="text" id="inv-bank" placeholder="Bank (BCA/Mandiri)" class="auto-save w-full my-1 p-1 border-b">
+                    <input type="text" id="inv-norek" placeholder="No. Rekening" class="auto-save w-full my-1 p-1 border-b">
+                    <input type="text" id="inv-an" placeholder="A/N Pemilik" class="auto-save w-full p-1 border-b">
+                </div>
+                <div class="text-center">
+                    <p class="font-medium">Hormat Kami,</p>
+                    <div class="h-12 w-32 mx-auto border-b mt-4"></div>
+                    <input type="text" id="inv-ttd-nama" placeholder="Nama Penerima TTD" class="auto-save text-center font-bold mt-2 border-b w-full max-w-[180px] mx-auto">
+                </div>
+            </div>
+            
+            <div class="mt-4 text-center text-xs text-gray-400">
+                <i class="fas fa-info-circle"></i> Untuk mengatur upah pekerja, buka tab <strong>"Upah"</strong> dan pilih invoice ini
+            </div>
+        </section>
+
+        <!-- MENU UPAH PEKERJA - OTOMATIS RATA -->
+        <section id="section-upah" class="main-section section-card glass-card p-5 hidden printable-area">
+            <div class="flex flex-wrap justify-between items-center mb-5 border-b border-teal-200 pb-3">
+                <h2 class="text-lg font-bold text-teal-700 flex items-center gap-2"><i class="fas fa-users"></i> Manajemen Upah Pekerja</h2>
+                <button onclick="cetakUpahStatis()" class="bg-gray-800 text-white text-xs px-4 py-2 rounded-full shadow-md pdf-no-print"><i class="fas fa-print"></i> Cetak PDF</button>
+            </div>
+
+            <!-- Pilih Invoice -->
+            <div class="bg-teal-50 rounded-2xl p-4 mb-5">
+                <label class="rich-label text-teal-700"><i class="fas fa-file-invoice"></i> Pilih Invoice</label>
+                <select id="upah-invoice-selector" class="w-full p-2 border rounded-xl mb-3">
+                    <option value="">-- Pilih Invoice --</option>
+                </select>
+                
+                <div id="selected-invoice-info" class="bg-white rounded-xl p-3 hidden">
+                    <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+                        <div><p class="text-xs text-gray-500">No. Invoice</p><p class="font-bold text-sm" id="selected-invoice-no">-</p></div>
+                        <div><p class="text-xs text-gray-500">Perusahaan</p><p class="font-bold text-sm" id="selected-invoice-perusahaan">-</p></div>
+                        <div><p class="text-xs text-gray-500">Total Invoice</p><p class="font-bold text-sm text-orange-600" id="selected-invoice-total">Rp 0</p></div>
+                        <div><p class="text-xs text-gray-500">PPh 2%</p><p class="font-bold text-sm text-red-600" id="selected-pph">Rp 0</p></div>
+                        <div><p class="text-xs text-gray-500">Total Dibagikan</p><p class="font-bold text-sm text-teal-600" id="selected-total-bagi">Rp 0</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <div class="flex justify-between items-center mb-3">
+                    <label class="rich-label text-teal-700"><i class="fas fa-user-plus"></i> Daftar Pekerja untuk Invoice Terpilih</label>
+                    <button id="btn-tambah-pekerja" class="bg-teal-600 text-white text-sm px-4 py-2 rounded-xl pdf-no-print"><i class="fas fa-plus"></i> Tambah Pekerja</button>
+                </div>
+                <div id="pekerja-list" class="space-y-2 max-h-96 overflow-y-auto"></div>
+            </div>
+
+            <div class="bg-yellow-50 rounded-xl p-3 text-sm mt-4">
+                <p class="font-semibold text-yellow-800"><i class="fas fa-info-circle"></i> Keterangan:</p>
+                <p class="text-yellow-700">✅ Upah dibagi RATA otomatis sesuai jumlah pekerja</p>
+                <p class="text-yellow-700">✅ Tambah/Hapus pekerja → upah otomatis recalculation</p>
+                <p class="text-yellow-700">✅ Isi nama pekerja manual sesuai kebutuhan</p>
+                <p class="text-yellow-700 text-xs mt-1">* PPh 2% otomatis dihitung dari total invoice</p>
+            </div>
+        </section>
+
+        <!-- SURAT PENAWARAN -->
+        <section id="section-penawaran" class="main-section section-card glass-card p-5 hidden printable-area">
+            <div class="flex justify-between items-center mb-4"><h2 class="text-lg font-bold text-purple-700"><i class="fas fa-file-signature"></i> Surat Penawaran Harga</h2><button onclick="cetakPenawaranStatis()" class="bg-gray-800 text-white text-xs px-3 py-2 rounded-full pdf-no-print"><i class="fas fa-print"></i> Cetak PDF</button></div>
+            <div class="grid grid-cols-2 gap-3 mb-4"><div><label class="rich-label">No. SPH</label><input type="text" id="sph-no" placeholder="005/SPH/2026" class="auto-save w-full p-2 border rounded-xl"></div><div><label class="rich-label">Ditujukan Kepada</label><input type="text" id="sph-tujuan" placeholder="Nama Penerima" class="auto-save w-full p-2 border rounded-xl"></div></div>
+            <div class="overflow-x-auto border rounded-xl mb-3">
+                <table class="min-w-[450px] w-full">
+                    <thead><tr class="bg-purple-50 text-[11px] font-bold"><th class="p-2">Item Perangkat & Jasa</th><th class="p-2 text-center">Qty</th><th class="p-2 text-right">Harga (Rp)</th><th class="p-2 pdf-no-print"></th></tr></thead>
+                    <tbody id="sph-rows"></tbody>
+                </table>
+            </div>
+            <button id="btn-tambah-sph" class="bg-purple-600 text-white px-4 py-2 rounded-xl pdf-no-print"><i class="fas fa-plus"></i> Tambah Item</button>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6 border-t pt-4"><div class="p-3 bg-gray-50 rounded-2xl"><h4 class="font-bold">Ketentuan Transfer</h4><input type="text" id="sph-bank" placeholder="Bank" class="auto-save w-full my-1 p-1 border-b"><input type="text" id="sph-norek" placeholder="No. Rekening" class="auto-save w-full my-1 p-1 border-b"><input type="text" id="sph-an" placeholder="A/N" class="auto-save w-full p-1 border-b"></div><div class="text-center"><p class="font-medium">Disetujui Oleh,</p><div class="h-12 border-b w-32 mx-auto mt-4"></div><input type="text" id="sph-ttd-nama" placeholder="Nama Marketing/Sales" class="auto-save text-center font-bold mt-2 border-b w-full max-w-[180px] mx-auto"></div></div>
+        </section>
+
+        <!-- DELIVERY ORDER -->
+        <section id="section-do" class="main-section section-card glass-card p-5 hidden printable-area">
+            <div class="flex justify-between items-center mb-4"><h2 class="text-lg font-bold text-emerald-700"><i class="fas fa-dolly"></i> Delivery Order</h2><button onclick="cetakDOStatis()" class="bg-gray-800 text-white text-xs px-3 py-2 rounded-full pdf-no-print"><i class="fas fa-print"></i> Cetak PDF</button></div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4"><div><label class="rich-label">No. DO</label><input type="text" id="do-no" placeholder="DO/CCTV/2026/01" class="auto-save w-full p-2 border rounded-xl"></div><div><label class="rich-label">Nama Perusahaan</label><input type="text" id="do-nama-perusahaan" placeholder="PT. Marine Logistik" class="auto-save w-full p-2 border rounded-xl"></div><div><label class="rich-label">Nama Kapal</label><input type="text" id="do-nama-kapal" placeholder="MV. Samudera" class="auto-save w-full p-2 border rounded-xl"></div></div>
+            <div class="overflow-x-auto border rounded-xl mb-3">
+                <table class="min-w-[680px] w-full">
+                    <thead><tr class="bg-emerald-50 text-[11px] font-bold"><th class="p-2">Nama Barang/Material</th><th class="p-2 pdf-no-print">Upload File</th><th class="p-2 text-center">Pratinjau Foto</th><th class="p-2 text-center">Jumlah</th><th class="p-2">Satuan</th><th class="p-2 pdf-no-print"></th></tr></thead>
+                    <tbody id="do-rows"></tbody>
+                </table>
+            </div>
+            <button id="btn-tambah-do" class="bg-emerald-600 text-white px-4 py-2 rounded-xl pdf-no-print"><i class="fas fa-upload"></i> Tambah Barang (Upload File)</button>
+            <div class="grid grid-cols-2 gap-4 mt-8 pt-3 border-t"><div class="text-center"><p class="font-medium text-sm">Diterima Oleh (Client),</p><div class="h-12 border-b w-32 mx-auto mt-2"></div><p class="text-[9px] text-gray-400">( Tanda Tangan & Cap )</p></div><div class="text-center"><p class="font-medium text-sm">Teknisi On-Site,</p><div class="h-12 border-b w-32 mx-auto mt-2"></div><input type="text" id="do-ttd-nama" placeholder="Nama Teknisi On-Site" class="auto-save text-center font-bold mt-1 border-b w-full max-w-[180px] mx-auto"></div></div>
+        </section>
+    </main>
+
+    <button id="reset-all-data" class="fab-reset pdf-no-print" title="Reset Semua Data"><i class="fas fa-trash-alt text-lg"></i></button>
+
+    <script>
+        // ==================== VARIABEL GLOBAL ====================
+        let semuaInvoice = [];
+        let currentInvoiceId = null;
+
+        // ==================== HELPER FUNCTIONS ====================
+        function showToast(msg, isError = false) {
+            let toast = document.getElementById('toast-notif');
+            toast.innerHTML = `<i class="fas ${isError ? 'fa-exclamation-triangle' : 'fa-check-circle'} mr-2"></i> ${msg}`;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        function showLoading(show) {
+            const loader = document.getElementById('loading-indicator');
+            if(show) loader.classList.add('show');
+            else loader.classList.remove('show');
+        }
+
+        function setDefaultDates() {
+            if(!document.getElementById('lap-tanggal').value) {
+                document.getElementById('lap-tanggal').value = new Date().toISOString().split('T')[0];
+            }
+            if(!document.getElementById('inv-tempo').value) {
+                let nextWeek = new Date();
+                nextWeek.setDate(nextWeek.getDate() + 7);
+                document.getElementById('inv-tempo').value = nextWeek.toISOString().split('T')[0];
+            }
+        }
+
+        function generateInvoiceId() {
+            return 'inv_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
+        }
+
+        function escapeHtml(str) { 
+            if(!str) return ''; 
+            return str.replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[m]);
+        }
+
+        // ==================== FUNGSI INVOICE ====================
+        function hitungTotalInvoice() {
+            let total = 0;
+            document.querySelectorAll('#inv-rows tr').forEach(row => {
+                let qty = parseFloat(row.querySelector('.inv-qty')?.value) || 0;
+                let harga = parseFloat(row.querySelector('.inv-harga')?.value) || 0;
+                let sub = qty * harga;
+                total += sub;
+                let totalCell = row.cells[3];
+                if(totalCell) totalCell.innerText = "Rp " + sub.toLocaleString('id-ID');
+            });
+            document.getElementById('inv-grandtotal').innerText = "Rp " + total.toLocaleString('id-ID');
+            return total;
+        }
+
+        function getCurrentInvoiceData() {
+            let items = [];
+            document.querySelectorAll('#inv-rows tr').forEach(row => {
+                let desc = row.cells[0]?.querySelector('input')?.value || '';
+                let qty = parseFloat(row.cells[1]?.querySelector('input')?.value) || 0;
+                let price = parseFloat(row.cells[2]?.querySelector('input')?.value) || 0;
+                items.push({ desc, qty, price, total: qty * price });
+            });
+            return {
+                noInvoice: document.getElementById('inv-no').value,
+                namaPerusahaan: document.getElementById('inv-nama-perusahaan').value,
+                namaKapal: document.getElementById('inv-nama-kapal').value,
+                tempo: document.getElementById('inv-tempo').value,
+                alamat: document.getElementById('inv-alamat').value,
+                items: items,
+                total: items.reduce((sum, item) => sum + item.total, 0),
+                bank: document.getElementById('inv-bank').value,
+                norek: document.getElementById('inv-norek').value,
+                an: document.getElementById('inv-an').value,
+                ttd: document.getElementById('inv-ttd-nama').value
+            };
+        }
+
+        function simpanInvoice() {
+            const noInvoice = document.getElementById('inv-no').value.trim();
+            
+            if (!noInvoice) {
+                showToast("⚠️ Isi No. Invoice terlebih dahulu!", true);
+                return false;
+            }
+            
+            // Cek duplikat
+            const existingInvoice = semuaInvoice.find(inv => inv.noInvoice === noInvoice && inv.id !== currentInvoiceId);
+            
+            if (existingInvoice) {
+                showToast(`❌ No. Invoice "${noInvoice}" sudah ada!`, true);
+                return false;
+            }
+            
+            const invoiceData = getCurrentInvoiceData();
+            
+            if (currentInvoiceId) {
+                const index = semuaInvoice.findIndex(inv => inv.id === currentInvoiceId);
+                if (index !== -1) {
+                    // Simpan data pekerja lama
+                    const oldPekerja = semuaInvoice[index].pekerja || [];
+                    semuaInvoice[index] = { 
+                        ...invoiceData, 
+                        id: currentInvoiceId, 
+                        pekerja: oldPekerja
+                    };
+                    // Recalculate upah setelah update total invoice
+                    hitungUpahOtomatis(currentInvoiceId);
+                    showToast("✅ Invoice berhasil diperbarui");
+                }
+            } else {
+                const newId = generateInvoiceId();
+                semuaInvoice.push({ 
+                    ...invoiceData, 
+                    id: newId, 
+                    pekerja: [] 
+                });
+                currentInvoiceId = newId;
+                showToast("✅ Invoice baru berhasil disimpan");
+            }
+            
+            updateInvoiceSelectors();
+            saveSemuaData();
+            return true;
+        }
+
+        function loadInvoiceToForm(invoiceId) {
+            const invoice = semuaInvoice.find(inv => inv.id === invoiceId);
+            if (!invoice) return;
+            
+            document.getElementById('inv-no').value = invoice.noInvoice;
+            document.getElementById('inv-nama-perusahaan').value = invoice.namaPerusahaan;
+            document.getElementById('inv-nama-kapal').value = invoice.namaKapal;
+            document.getElementById('inv-tempo').value = invoice.tempo;
+            document.getElementById('inv-alamat').value = invoice.alamat || '';
+            document.getElementById('inv-bank').value = invoice.bank || '';
+            document.getElementById('inv-norek').value = invoice.norek || '';
+            document.getElementById('inv-an').value = invoice.an || '';
+            document.getElementById('inv-ttd-nama').value = invoice.ttd || '';
+            
+            const tbody = document.getElementById('inv-rows');
+            tbody.innerHTML = '';
+            if (invoice.items && invoice.items.length) {
+                invoice.items.forEach(item => renderInvRow(tbody, item.desc, item.qty, item.price));
+            } else {
+                renderInvRow(tbody);
+            }
+            
+            hitungTotalInvoice();
+            currentInvoiceId = invoice.id;
+        }
+
+        function hapusInvoice() {
+            if (!currentInvoiceId) {
+                showToast("Tidak ada invoice yang dipilih", true);
+                return;
+            }
+            
+            const invoice = semuaInvoice.find(inv => inv.id === currentInvoiceId);
+            if (!invoice) return;
+            
+            if (confirm(`⚠️ Yakin hapus invoice "${invoice.noInvoice}"? Data pekerja juga akan hilang!`)) {
+                const index = semuaInvoice.findIndex(inv => inv.id === currentInvoiceId);
+                if (index !== -1) {
+                    semuaInvoice.splice(index, 1);
+                    
+                    // Reset form
+                    document.getElementById('inv-no').value = '';
+                    document.getElementById('inv-nama-perusahaan').value = '';
+                    document.getElementById('inv-nama-kapal').value = '';
+                    document.getElementById('inv-tempo').value = '';
+                    document.getElementById('inv-alamat').value = '';
+                    document.getElementById('inv-bank').value = '';
+                    document.getElementById('inv-norek').value = '';
+                    document.getElementById('inv-an').value = '';
+                    document.getElementById('inv-ttd-nama').value = '';
+                    
+                    const tbody = document.getElementById('inv-rows');
+                    tbody.innerHTML = '';
+                    renderInvRow(tbody);
+                    
+                    currentInvoiceId = null;
+                    hitungTotalInvoice();
+                    updateInvoiceSelectors();
+                    saveSemuaData();
+                    showToast("🗑️ Invoice berhasil dihapus");
+                    
+                    // Reset upah selector
+                    const upahSelector = document.getElementById('upah-invoice-selector');
+                    if (upahSelector) {
+                        upahSelector.value = '';
+                        document.getElementById('selected-invoice-info').classList.add('hidden');
+                        document.getElementById('pekerja-list').innerHTML = '<div class="text-center text-gray-500 py-8">Pilih invoice terlebih dahulu</div>';
+                    }
+                }
+            }
+        }
+
+        function updateInvoiceSelectors() {
+            const selector1 = document.getElementById('invoice-selector');
+            const selector2 = document.getElementById('upah-invoice-selector');
+            
+            if (selector1) {
+                selector1.innerHTML = '<option value="current">+ Buat Invoice Baru</option>';
+                semuaInvoice.forEach(inv => {
+                    const selected = (currentInvoiceId === inv.id) ? 'selected' : '';
+                    selector1.innerHTML += `<option value="${inv.id}" ${selected}>${inv.noInvoice} - ${inv.namaPerusahaan}</option>`;
+                });
+            }
+            
+            if (selector2) {
+                selector2.innerHTML = '<option value="">-- Pilih Invoice --</option>';
+                semuaInvoice.forEach(inv => {
+                    selector2.innerHTML += `<option value="${inv.id}">${inv.noInvoice} - ${inv.namaPerusahaan} (Rp ${inv.total.toLocaleString('id-ID')})</option>`;
+                });
+            }
+        }
+
+        // ==================== FUNGSI UPAH OTOMATIS RATA ====================
+        function hitungUpahOtomatis(invoiceId) {
+            const invoice = semuaInvoice.find(inv => inv.id === invoiceId);
+            if (!invoice) return;
+            
+            const totalSetelahPPh = invoice.total - (invoice.total * 0.02);
+            const jumlahPekerja = invoice.pekerja?.length || 0;
+            
+            if (jumlahPekerja === 0) return;
+            
+            const upahPerPekerja = totalSetelahPPh / jumlahPekerja;
+            
+            invoice.pekerja.forEach((pekerja, index) => {
+                invoice.pekerja[index].upah = upahPerPekerja;
+                // Persen tidak dipakai lagi, tapi kita simpan untuk kompatibilitas
+                invoice.pekerja[index].persen = (upahPerPekerja / totalSetelahPPh) * 100;
+            });
+            
+            return upahPerPekerja;
+        }
+
+        function tambahPekerja() {
+            const selectedInvoiceId = document.getElementById('upah-invoice-selector')?.value;
+            if (!selectedInvoiceId) {
+                showToast("Pilih invoice terlebih dahulu!", true);
+                return;
+            }
+            
+            const invoice = semuaInvoice.find(inv => inv.id === selectedInvoiceId);
+            if (!invoice) {
+                showToast("Invoice tidak ditemukan!", true);
+                return;
+            }
+            
+            if (!invoice.pekerja) invoice.pekerja = [];
+            
+            // Tambah pekerja baru dengan nama kosong
+            invoice.pekerja.push({
+                nama: "",  // Kosong, user input manual
+                persen: 0,
+                upah: 0
+            });
+            
+            // Hitung ulang upah otomatis (rata)
+            hitungUpahOtomatis(selectedInvoiceId);
+            
+            renderPekerjaListForInvoice(selectedInvoiceId);
+            saveSemuaData();
+            showToast("Pekerja ditambahkan, upah otomatis terbagi rata");
+        }
+
+        function hapusPekerja(invoiceId, index) {
+            if (confirm("Hapus pekerja ini?")) {
+                const invoice = semuaInvoice.find(inv => inv.id === invoiceId);
+                if (invoice && invoice.pekerja) {
+                    invoice.pekerja.splice(index, 1);
+                    // Hitung ulang upah otomatis setelah hapus
+                    hitungUpahOtomatis(invoiceId);
+                    renderPekerjaListForInvoice(invoiceId);
+                    saveSemuaData();
+                    showToast("Pekerja dihapus, upah otomatis terbagi ulang");
+                }
+            }
+        }
+
+        function renderPekerjaListForInvoice(invoiceId) {
+            const invoice = semuaInvoice.find(inv => inv.id === invoiceId);
+            if (!invoice) return;
+            
+            const container = document.getElementById('pekerja-list');
+            if (!container) return;
+            
+            container.innerHTML = '';
+            
+            const totalSetelahPPh = invoice.total - (invoice.total * 0.02);
+            const jumlahPekerja = invoice.pekerja?.length || 0;
+            
+            // Update info invoice
+            document.getElementById('selected-invoice-no').innerText = invoice.noInvoice;
+            document.getElementById('selected-invoice-perusahaan').innerText = invoice.namaPerusahaan;
+            document.getElementById('selected-invoice-total').innerText = "Rp " + invoice.total.toLocaleString('id-ID');
+            document.getElementById('selected-pph').innerText = "Rp " + (invoice.total * 0.02).toLocaleString('id-ID');
+            document.getElementById('selected-total-bagi').innerText = "Rp " + totalSetelahPPh.toLocaleString('id-ID');
+            document.getElementById('selected-invoice-info').classList.remove('hidden');
+            
+            if (!invoice.pekerja || invoice.pekerja.length === 0) {
+                container.innerHTML = '<div class="text-center text-gray-500 py-8 bg-gray-50 rounded-xl">Belum ada pekerja. Klik "Tambah Pekerja"</div>';
+                return;
+            }
+            
+            // Hitung ulang upah rata untuk memastikan akurat
+            const upahPerPekerja = totalSetelahPPh / jumlahPekerja;
+            
+            // Update upah di data
+            invoice.pekerja.forEach((pekerja, index) => {
+                invoice.pekerja[index].upah = upahPerPekerja;
+            });
+            
+            invoice.pekerja.forEach((pekerja, index) => {
+                const isDark = document.body.classList.contains('dark');
+                const div = document.createElement('div');
+                div.className = `worker-item flex flex-wrap items-center gap-3 p-3 ${isDark ? 'bg-gray-800' : 'bg-white'} rounded-xl border shadow-sm`;
+                
+                div.innerHTML = `
+                    <div class="flex-1 min-w-[180px]">
+                        <label class="text-xs text-gray-500">Nama Pekerja</label>
+                        <input type="text" value="${escapeHtml(pekerja.nama)}" placeholder="Masukkan nama pekerja" 
+                               class="w-full p-2 border rounded-lg text-sm pekerja-nama" data-invoice="${invoiceId}" data-index="${index}">
+                    </div>
+                    <div class="w-36 text-center">
+                        <label class="text-xs text-gray-500">Upah Diterima</label>
+                        <div class="font-bold text-teal-600 text-base">Rp ${upahPerPekerja.toLocaleString('id-ID')}</div>
+                    </div>
+                    <button onclick="hapusPekerja('${invoiceId}', ${index})" class="text-red-500 p-2 hover:bg-red-50 rounded-lg pdf-no-print">
+                        <i class="fas fa-trash-alt"></i> Hapus
+                    </button>
+                `;
+                container.appendChild(div);
+            });
+            
+            // Info pembagian upah
+            const infoDiv = document.createElement('div');
+            const isDark = document.body.classList.contains('dark');
+            infoDiv.className = `mt-3 text-sm text-center p-2 ${isDark ? 'bg-gray-700' : 'bg-teal-50'} rounded-lg`;
+            infoDiv.innerHTML = `
+                <span class="text-teal-700">
+                    <i class="fas fa-calculator"></i> 
+                    Total Dibagikan: Rp ${totalSetelahPPh.toLocaleString('id-ID')} ÷ ${jumlahPekerja} pekerja = 
+                    <strong class="text-teal-800">Rp ${upahPerPekerja.toLocaleString('id-ID')} / pekerja</strong>
+                </span>
+            `;
+            container.appendChild(infoDiv);
+            
+            // Event listener untuk input nama
+            document.querySelectorAll('.pekerja-nama').forEach(input => {
+                input.addEventListener('change', (e) => {
+                    const invId = e.target.dataset.invoice;
+                    const idx = parseInt(e.target.dataset.index);
+                    const inv = semuaInvoice.find(i => i.id === invId);
+                    if (inv && inv.pekerja && inv.pekerja[idx]) {
+                        inv.pekerja[idx].nama = e.target.value;
+                        saveSemuaData();
+                        showToast("Nama pekerja diperbarui");
+                    }
+                });
+            });
+        }
+
+        // ==================== CETAK FUNCTIONS ====================
+        window.cetakLaporanStatis = function() {
+            let printWindow = window.open('', '_blank');
+            let items = [];
+            document.querySelectorAll('#laporan-rows .mobile-row').forEach(row => {
+                let keterangan = row.querySelector('textarea')?.value || '';
+                let img = row.querySelector('.img-preview');
+                let imgSrc = (img && !img.classList.contains('hidden')) ? img.src : '';
+                items.push({ keterangan, imgSrc });
+            });
+            
+            printWindow.document.write(`
+                <html><head><title>Cetak Laporan</title>
+                <style>body{padding:20px;font-family:Arial}h1{color:#1e3a8a}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ddd;padding:8px}img{max-width:150px}</style>
+                </head><body>
+                <h1>LAPORAN PEKERJAAN</h1>
+                <p><strong>Perusahaan:</strong> ${document.getElementById('lap-nama-perusahaan').value}</p>
+                <p><strong>Kapal:</strong> ${document.getElementById('lap-nama-kapal').value}</p>
+                <p><strong>Tanggal:</strong> ${document.getElementById('lap-tanggal').value}</p>
+                <h3>Dokumentasi</h3>
+                8
+                <thead><tr><th>No</th><th>Keterangan</th><th>Foto</th></tr></thead>
+                <tbody>${items.map((item, idx) => `<tr><td>${idx+1}</td><td>${item.keterangan}</td><td>${item.imgSrc ? '<img src="'+item.imgSrc+'"/>' : '-'}</td></tr>`).join('')}</tbody>
+                </table>
+                </body></html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        };
+
+        window.cetakInvoiceStatis = function() {
+            const invoice = getCurrentInvoiceData();
+            if (!invoice.items.length || !invoice.noInvoice) { 
+                showToast("⚠️ Isi dan simpan invoice terlebih dahulu!", true); 
+                return; 
+            }
+            
+            let printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html><head><title>Cetak Invoice</title>
+                <style>body{padding:20px;font-family:Arial}h2{color:#ea580c}table{width:100%;border-collapse:collapse;margin:20px 0}th,td{border:1px solid #ddd;padding:8px}th{background:#fff7ed}</style>
+                </head><body>
+                <h2>INVOICE</h2>
+                <p><strong>No. Invoice:</strong> ${invoice.noInvoice}</p>
+                <p><strong>Perusahaan:</strong> ${invoice.namaPerusahaan}</p>
+                <p><strong>Kapal:</strong> ${invoice.namaKapal}</p>
+                <p><strong>Alamat Perusahaan:</strong> ${invoice.alamat || '-'}</p>
+                <p><strong>Jatuh Tempo:</strong> ${invoice.tempo}</p>
+                <table border="1"><thead><tr><th>Deskripsi</th><th>Qty</th><th>Harga</th><th>Total</th></tr></thead>
+                <tbody>${invoice.items.map(item => `<tr><td>${item.desc}</td><td style="text-align:center">${item.qty}</td><td style="text-align:right">${item.price.toLocaleString('id-ID')}</td><td style="text-align:right">${(item.qty*item.price).toLocaleString('id-ID')}</td></tr>`).join('')}</tbody>
+                </table>
+                <div><strong>Total: Rp ${invoice.total.toLocaleString('id-ID')}</strong></div>
+                <div style="margin-top:30px"><p><strong>Bank:</strong> ${invoice.bank} - ${invoice.norek} a.n. ${invoice.an}</p></div>
+                <div style="margin-top:40px;text-align:right"><p>Hormat Kami,</p><p>${invoice.ttd}</p></div>
+                </body></html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        };
+
+        window.cetakUpahStatis = function() {
+            const selectedInvoiceId = document.getElementById('upah-invoice-selector')?.value;
+            if (!selectedInvoiceId) { showToast("Pilih invoice terlebih dahulu!", true); return; }
+            
+            const invoice = semuaInvoice.find(inv => inv.id === selectedInvoiceId);
+            if (!invoice || !invoice.pekerja || invoice.pekerja.length === 0) {
+                showToast("Tidak ada data pekerja!", true);
+                return;
+            }
+            
+            const totalAfterPph = invoice.total - (invoice.total * 0.02);
+            const upahPerPekerja = totalAfterPph / invoice.pekerja.length;
+            
+            let printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html><head><title>Rincian Upah</title>
+                <style>body{padding:20px;font-family:Arial}h2{color:#0d9488}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ddd;padding:8px}th{background:#f0fdfa}</style>
+                </head><body>
+                <h2>RINCIAN UPAH PEKERJA</h2>
+                <p><strong>No. Invoice:</strong> ${invoice.noInvoice}</p>
+                <p><strong>Perusahaan:</strong> ${invoice.namaPerusahaan}</p>
+                <p><strong>Total Invoice:</strong> Rp ${invoice.total.toLocaleString('id-ID')}</p>
+                <p><strong>PPh 2%:</strong> Rp ${(invoice.total*0.02).toLocaleString('id-ID')}</p>
+                <p><strong>Total Dibagikan:</strong> Rp ${totalAfterPph.toLocaleString('id-ID')}</p>
+                <p><strong>Jumlah Pekerja:</strong> ${invoice.pekerja.length} orang</p>
+                <p><strong>Upah per Pekerja:</strong> Rp ${upahPerPekerja.toLocaleString('id-ID')}</p>
+                <h3>Daftar Pekerja</h3>
+                <table border="1"><thead><tr><th>No</th><th>Nama Pekerja</th><th>Upah</th></tr></thead>
+                <tbody>${invoice.pekerja.map((p, idx) => `<tr><td style="text-align:center">${idx+1}</td><td style="text-align:center">${p.nama || '-'}</td><td style="text-align:right">Rp ${upahPerPekerja.toLocaleString('id-ID')}</td></tr>`).join('')}</tbody>
+                </table>
+                </body></html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        };
+
+        window.cetakPenawaranStatis = function() {
+            if(document.querySelectorAll('#sph-rows tr').length === 0) { showToast("⚠️ Tambahkan item!", true); return; }
+            let items = [];
+            document.querySelectorAll('#sph-rows tr').forEach(row => {
+                items.push({ item: row.cells[0]?.querySelector('input')?.value || '', qty: row.cells[1]?.querySelector('input')?.value || '', price: Number(row.cells[2]?.querySelector('input')?.value || 0).toLocaleString('id-ID') });
+            });
+            let printWindow = window.open('', '_blank');
+            printWindow.document.write(`<html><head><title>Penawaran</title><style>body{padding:20px}</style></head><body>
+            <h2>SURAT PENAWARAN</h2><p><strong>No.:</strong> ${document.getElementById('sph-no').value}</p><p><strong>Kepada:</strong> ${document.getElementById('sph-tujuan').value}</p>
+            <table border="1"><tr><th>Item</th><th>Qty</th><th>Harga</th></tr>${items.map(i => `<tr><td>${i.item}</td><td style="text-align:center">${i.qty}</td><td style="text-align:right">${i.price}</td></tr>`).join('')}</table>
+            <p><strong>Bank:</strong> ${document.getElementById('sph-bank').value} - ${document.getElementById('sph-norek').value} a.n. ${document.getElementById('sph-an').value}</p>
+            <div style="text-align:right"><p>Disetujui,</p><p>${document.getElementById('sph-ttd-nama').value}</p></div></body></html>`);
+            printWindow.document.close(); printWindow.print();
+        };
+
+        window.cetakDOStatis = function() {
+            if(document.querySelectorAll('#do-rows tr').length === 0) { showToast("⚠️ Tambahkan barang!", true); return; }
+            let items = [];
+            document.querySelectorAll('#do-rows tr').forEach(row => {
+                items.push({ nama: row.cells[0]?.querySelector('input')?.value || '', qty: row.cells[3]?.querySelector('input')?.value || '', satuan: row.cells[4]?.querySelector('input')?.value || '', img: row.querySelector('.do-img-preview')?.src || '' });
+            });
+            let printWindow = window.open('', '_blank');
+            printWindow.document.write(`<html><head><title>Delivery Order</title><style>body{padding:20px}</style></head><body>
+            <h2>DELIVERY ORDER</h2><p><strong>No.:</strong> ${document.getElementById('do-no').value}</p><p><strong>Perusahaan:</strong> ${document.getElementById('do-nama-perusahaan').value}</p><p><strong>Kapal:</strong> ${document.getElementById('do-nama-kapal').value}</p>
+            <table border="1"><tr><th>Barang</th><th>Jumlah</th><th>Satuan</th><th>Foto</th></tr>${items.map(i => `<tr><td style="text-align:center">${i.nama}</td><td style="text-align:center">${i.qty}</td><td style="text-align:center">${i.satuan}</td><td style="text-align:center">${i.img ? '<img src="'+i.img+'" width="60"/>' : '-'}</td></tr>`).join('')}</table>
+            <div style="margin-top:40px;display:flex;justify-content:space-between"><div><p>Diterima,</p><div style="height:60px"></div></div><div><p>Teknisi,</p><div style="height:60px"></div><p>${document.getElementById('do-ttd-nama').value}</p></div></div></body></html>`);
+            printWindow.document.close(); printWindow.print();
+        };
+
+        window.hapusPekerja = hapusPekerja;
+
+        // ==================== UPLOAD GAMBAR ====================
+        function compressAndStore(file, previewElement) {
+            const MAX_SIZE_MB = 2;
+            if (file.size > MAX_SIZE_MB * 1024 * 1024) { showToast(`Maksimal ${MAX_SIZE_MB}MB`, true); return false; }
+            if (!file.type.startsWith('image/')) { showToast("Hanya gambar", true); return false; }
+            showLoading(true);
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    let width = img.width, height = img.height;
+                    const MAX_W = 550;
+                    if(width > MAX_W) { height *= MAX_W / width; width = MAX_W; }
+                    canvas.width = width; canvas.height = height;
+                    ctx.drawImage(img, 0, 0, width, height);
+                    const compressed = canvas.toDataURL('image/jpeg', 0.7);
+                    if(previewElement) { previewElement.src = compressed; previewElement.classList.remove('hidden'); }
+                    saveSemuaData();
+                    showToast("Gambar ditambahkan");
+                    showLoading(false);
+                };
+                img.src = e.target.result;
+            };
+            reader.onerror = () => { showToast("Gagal", true); showLoading(false); };
+            reader.readAsDataURL(file);
+            return true;
+        }
+
+        function handleLaporanUpload(input, rowDiv) { if(input.files[0]) compressAndStore(input.files[0], rowDiv.querySelector('.img-preview')); }
+        function handleDoUpload(input, rowEl) { if(input.files[0]) compressAndStore(input.files[0], rowEl.querySelector('.do-img-preview')); }
+
+        // ==================== RENDER DINAMIS ====================
+        function tambahBarisDokumentasi(text="", imgSrc="") {
+            const container = document.getElementById('laporan-rows');
+            const isDark = document.body.classList.contains('dark');
+            const row = document.createElement('div'); 
+            row.className = `mobile-row ${isDark ? 'bg-gray-800' : 'bg-white'} p-3 rounded-2xl border border-gray-200 shadow-sm grid grid-cols-3 gap-3`;
+            row.innerHTML = `<div class="col-span-2"><textarea placeholder="Keterangan..." class="w-full text-sm p-2 border rounded-xl ${isDark ? 'bg-gray-900 text-white' : 'bg-gray-50'}" rows="2">${escapeHtml(text)}</textarea></div>
+                <div class="flex flex-col items-center gap-2"><input type="file" accept="image/*" class="w-full text-[9px] pdf-no-print upload-laporan-input"><img src="${imgSrc}" class="img-preview ${imgSrc ? '' : 'hidden'} w-full max-h-20 rounded-xl border object-cover"><button onclick="hapusDenganKonfirmasi(this)" class="text-red-500 text-xs font-semibold pdf-no-print mt-1"><i class="fas fa-trash-alt"></i> Hapus</button></div>`;
+            container.appendChild(row);
+            row.querySelector('.upload-laporan-input').addEventListener('change', function() { handleLaporanUpload(this, row); });
+        }
+
+        function renderInvRow(tbody, desc="", qty="", price="") {
+            const tr = document.createElement('tr'); tr.className = "border-b border-gray-200";
+            tr.innerHTML = `<td class="p-2"><input type="text" value="${escapeHtml(desc)}" placeholder="Nama Jasa / Barang" class="w-full p-1 bg-transparent"></td>
+                <td class="p-2"><input type="number" value="${qty}" placeholder="1" class="inv-qty w-20 text-center p-1 border rounded"></td>
+                <td class="p-2"><input type="number" value="${price}" placeholder="0" class="inv-harga w-28 text-right p-1 border rounded"></td>
+                <td class="p-2 text-right font-bold pr-2">Rp 0</td>
+                <td class="p-2 text-center pdf-no-print"><button onclick="hapusDenganKonfirmasi(this)" class="text-red-500"><i class="fas fa-times-circle"></i></button></td>`;
+            tbody.appendChild(tr);
+        }
+        
+        function renderSphRow(tbody, item="", qty="", price="") {
+            const tr = document.createElement('tr'); tr.className = "border-b border-gray-200";
+            tr.innerHTML = `<td class="p-2"><input type="text" value="${escapeHtml(item)}" placeholder="Item" class="w-full p-1 bg-transparent"></td>
+                <td class="p-2"><input type="number" value="${qty}" placeholder="1" class="w-20 text-center p-1 border rounded"></td>
+                <td class="p-2"><input type="number" value="${price}" placeholder="0" class="w-28 text-right p-1 border rounded"></td>
+                <td class="p-2 text-center pdf-no-print"><button onclick="hapusDenganKonfirmasi(this)" class="text-red-500"><i class="fas fa-trash"></i></button></td>`;
+            tbody.appendChild(tr);
+        }
+        
+        function renderDoRow(tbody, nama="", qty="", satuan="", imgData="") {
+            const tr = document.createElement('tr'); tr.className = "border-b border-gray-200";
+            tr.innerHTML = `<td class="p-2"><input type="text" value="${escapeHtml(nama)}" placeholder="Nama Material" class="w-full p-1 bg-transparent"></td>
+                <td class="p-2 text-center pdf-no-print"><input type="file" accept="image/*" class="do-file-input text-[9px] w-full"></td>
+                <td class="p-2 text-center"><img src="${imgData}" class="do-img-preview ${imgData ? '' : 'hidden'} h-12 w-16 object-cover rounded-xl border mx-auto"></td>
+                <td class="p-2"><input type="number" value="${qty}" placeholder="1" class="w-20 text-center p-1 border rounded"></td>
+                <td class="p-2"><input type="text" value="${escapeHtml(satuan)}" placeholder="Unit" class="w-20 p-1 border rounded"></td>
+                <td class="p-2 text-center pdf-no-print"><button onclick="hapusDenganKonfirmasi(this)" class="text-red-500"><i class="fas fa-trash-alt"></i></button></td>`;
+            tbody.appendChild(tr);
+            tr.querySelector('.do-file-input')?.addEventListener('change', function() { handleDoUpload(this, tr); });
+        }
+
+        window.hapusDenganKonfirmasi = function(btn) {
+            if(confirm("Yakin hapus?")) {
+                const row = btn.closest('.mobile-row, tr');
+                if(row) row.remove();
+                if(document.querySelector('#inv-rows') && row?.closest('#inv-rows')) hitungTotalInvoice();
+                saveSemuaData();
+                showToast("Item dihapus");
+            }
+        };
+
+        // ==================== EXPORT/IMPORT & SAVE/LOAD ====================
+        function exportData() {
+            const allData = {
+                laporanRows: [],
+                sphRows: [],
+                doRows: [],
+                semuaInvoice: semuaInvoice,
+                generalInputs: {}
+            };
+            
+            document.querySelectorAll('#laporan-rows .mobile-row').forEach(row => {
+                let txt = row.querySelector('textarea')?.value || "";
+                let img = row.querySelector('.img-preview');
+                let src = (img && !img.classList.contains('hidden')) ? img.src : "";
+                allData.laporanRows.push({ text: txt, imageSrc: src });
+            });
+            
+            document.querySelectorAll('#sph-rows tr').forEach(r => {
+                let ins = r.querySelectorAll('input');
+                if(ins.length >= 3) allData.sphRows.push([ins[0].value, ins[1].value, ins[2].value]);
+            });
+            
+            document.querySelectorAll('#do-rows tr').forEach(r => {
+                let ins = r.querySelectorAll('td input[type="text"], td input[type="number"]');
+                let imgTag = r.querySelector('.do-img-preview');
+                let imgSrc = (imgTag && !imgTag.classList.contains('hidden')) ? imgTag.src : "";
+                if(ins.length >= 2) allData.doRows.push({ nama: ins[0]?.value || "", qty: ins[1]?.value || "", satuan: ins[2]?.value || "", img: imgSrc });
+            });
+            
+            const generalIds = ['lap-nama-perusahaan', 'lap-nama-kapal', 'lap-tanggal', 'sph-no', 'sph-tujuan', 'sph-bank', 'sph-norek', 'sph-an', 'sph-ttd-nama', 'do-no', 'do-nama-perusahaan', 'do-nama-kapal', 'do-ttd-nama'];
+            generalIds.forEach(id => { allData.generalInputs[id] = document.getElementById(id)?.value || ''; });
+            
+            const dataStr = JSON.stringify(allData, null, 2);
+            const blob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `backup_invoice_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("Data berhasil diexport");
+        }
+
+        function importData(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    
+                    const laporanDiv = document.getElementById('laporan-rows');
+                    laporanDiv.innerHTML = '';
+                    if(data.laporanRows?.length) data.laporanRows.forEach(r => tambahBarisDokumentasi(r.text, r.imageSrc));
+                    else tambahBarisDokumentasi();
+                    
+                    const sphBody = document.getElementById('sph-rows');
+                    sphBody.innerHTML = '';
+                    if(data.sphRows?.length) data.sphRows.forEach(v => renderSphRow(sphBody, v[0], v[1], v[2]));
+                    else renderSphRow(sphBody);
+                    
+                    const doBody = document.getElementById('do-rows');
+                    doBody.innerHTML = '';
+                    if(data.doRows?.length) data.doRows.forEach(it => renderDoRow(doBody, it.nama, it.qty, it.satuan, it.img));
+                    else renderDoRow(doBody);
+                    
+                    if(data.generalInputs) {
+                        Object.keys(data.generalInputs).forEach(id => {
+                            const el = document.getElementById(id);
+                            if(el) el.value = data.generalInputs[id];
+                        });
+                    }
+                    
+                    if(data.semuaInvoice) semuaInvoice = data.semuaInvoice;
+                    else semuaInvoice = [];
+                    
+                    updateInvoiceSelectors();
+                    saveSemuaData();
+                    showToast("Import berhasil!");
+                    setTimeout(() => window.location.reload(), 1000);
+                } catch(err) {
+                    showToast("File tidak valid!", true);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function saveSemuaData() {
+            const store = {
+                laporanRows: [],
+                sphRows: [],
+                doRows: [],
+                semuaInvoice: semuaInvoice,
+                generalInputs: {}
+            };
+            
+            document.querySelectorAll('#laporan-rows .mobile-row').forEach(row => {
+                let txt = row.querySelector('textarea')?.value || "";
+                let img = row.querySelector('.img-preview');
+                let src = (img && !img.classList.contains('hidden')) ? img.src : "";
+                store.laporanRows.push({ text: txt, imageSrc: src });
+            });
+            
+            document.querySelectorAll('#sph-rows tr').forEach(r => {
+                let ins = r.querySelectorAll('input');
+                if(ins.length >= 3) store.sphRows.push([ins[0].value, ins[1].value, ins[2].value]);
+            });
+            
+            document.querySelectorAll('#do-rows tr').forEach(r => {
+                let ins = r.querySelectorAll('td input[type="text"], td input[type="number"]');
+                let imgTag = r.querySelector('.do-img-preview');
+                let imgSrc = (imgTag && !imgTag.classList.contains('hidden')) ? imgTag.src : "";
+                if(ins.length >= 2) store.doRows.push({ nama: ins[0]?.value || "", qty: ins[1]?.value || "", satuan: ins[2]?.value || "", img: imgSrc });
+            });
+            
+            const generalIds = ['lap-nama-perusahaan', 'lap-nama-kapal', 'lap-tanggal', 'sph-no', 'sph-tujuan', 'sph-bank', 'sph-norek', 'sph-an', 'sph-ttd-nama', 'do-no', 'do-nama-perusahaan', 'do-nama-kapal', 'do-ttd-nama'];
+            generalIds.forEach(id => { store.generalInputs[id] = document.getElementById(id)?.value || ''; });
+            
+            localStorage.setItem('sistem_laporan_data_v5', JSON.stringify(store));
+            let statusSpan = document.getElementById('status-save');
+            statusSpan.classList.remove('hidden');
+            setTimeout(() => statusSpan.classList.add('hidden'), 1000);
+        }
+
+        function loadData() {
+            let raw = localStorage.getItem('sistem_laporan_data_v5');
+            if(!raw) {
+                tambahBarisDokumentasi();
+                renderInvRow(document.getElementById('inv-rows'));
+                renderSphRow(document.getElementById('sph-rows'));
+                renderDoRow(document.getElementById('do-rows'));
+                semuaInvoice = [];
+                updateInvoiceSelectors();
+                setDefaultDates();
+                return;
+            }
+            
+            let data = JSON.parse(raw);
+            
+            const laporanDiv = document.getElementById('laporan-rows');
+            laporanDiv.innerHTML = '';
+            if(data.laporanRows?.length) data.laporanRows.forEach(r => tambahBarisDokumentasi(r.text, r.imageSrc));
+            else tambahBarisDokumentasi();
+            
+            const sphBody = document.getElementById('sph-rows');
+            sphBody.innerHTML = '';
+            if(data.sphRows?.length) data.sphRows.forEach(v => renderSphRow(sphBody, v[0], v[1], v[2]));
+            else renderSphRow(sphBody);
+            
+            const doBody = document.getElementById('do-rows');
+            doBody.innerHTML = '';
+            if(data.doRows?.length) data.doRows.forEach(it => renderDoRow(doBody, it.nama, it.qty, it.satuan, it.img));
+            else renderDoRow(doBody);
+            
+            if(data.generalInputs) {
+                Object.keys(data.generalInputs).forEach(id => {
+                    const el = document.getElementById(id);
+                    if(el) el.value = data.generalInputs[id];
+                });
+            }
+            
+            if(data.semuaInvoice) semuaInvoice = data.semuaInvoice;
+            else semuaInvoice = [];
+            
+            if(semuaInvoice.length > 0 && !currentInvoiceId) {
+                loadInvoiceToForm(semuaInvoice[0].id);
+            } else {
+                renderInvRow(document.getElementById('inv-rows'));
+            }
+            
+            updateInvoiceSelectors();
+            setDefaultDates();
+        }
+
+        // ==================== EVENT LISTENERS ====================
+        document.getElementById('reset-all-data')?.addEventListener('click', () => {
+            let confirmText = prompt("⚠️ Ketik 'RESET' untuk hapus semua data:");
+            if (confirmText === "RESET") {
+                localStorage.removeItem('sistem_laporan_data_v5');
+                semuaInvoice = [];
+                loadData();
+                showToast("Semua data direset");
+            } else if (confirmText !== null) {
+                showToast("Reset dibatalkan", true);
+            }
+        });
+
+        document.getElementById('export-data')?.addEventListener('click', () => exportData());
+        document.getElementById('import-data')?.addEventListener('click', () => {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'application/json';
+            input.onchange = (e) => { if(e.target.files[0]) importData(e.target.files[0]); };
+            input.click();
+        });
+
+        document.getElementById('btn-simpan-invoice')?.addEventListener('click', () => simpanInvoice());
+        document.getElementById('hapus-invoice-btn')?.addEventListener('click', () => hapusInvoice());
+        
+        document.getElementById('btn-tambah-laporan')?.addEventListener('click', () => { tambahBarisDokumentasi(); saveSemuaData(); });
+        document.getElementById('btn-tambah-inv')?.addEventListener('click', () => { renderInvRow(document.getElementById('inv-rows')); saveSemuaData(); });
+        document.getElementById('btn-tambah-sph')?.addEventListener('click', () => { renderSphRow(document.getElementById('sph-rows')); saveSemuaData(); });
+        document.getElementById('btn-tambah-do')?.addEventListener('click', () => { renderDoRow(document.getElementById('do-rows')); saveSemuaData(); });
+        document.getElementById('btn-tambah-pekerja')?.addEventListener('click', () => tambahPekerja());
+        
+        document.getElementById('section-invoice')?.addEventListener('input', (e) => {
+            if(e.target.classList?.contains('inv-qty') || e.target.classList?.contains('inv-harga')) {
+                hitungTotalInvoice();
+            }
+        });
+        
+        document.getElementById('invoice-selector')?.addEventListener('change', (e) => {
+            if (e.target.value === 'current') {
+                // Reset form
+                document.getElementById('inv-no').value = '';
+                document.getElementById('inv-nama-perusahaan').value = '';
+                document.getElementById('inv-nama-kapal').value = '';
+                document.getElementById('inv-tempo').value = '';
+                document.getElementById('inv-alamat').value = '';
+                document.getElementById('inv-bank').value = '';
+                document.getElementById('inv-norek').value = '';
+                document.getElementById('inv-an').value = '';
+                document.getElementById('inv-ttd-nama').value = '';
+                
+                const tbody = document.getElementById('inv-rows');
+                tbody.innerHTML = '';
+                renderInvRow(tbody);
+                
+                currentInvoiceId = null;
+                hitungTotalInvoice();
+                showToast("📝 Form untuk invoice baru");
+            } else {
+                loadInvoiceToForm(e.target.value);
+                showToast("📄 Memuat invoice...");
+            }
+        });
+        
+        document.getElementById('upah-invoice-selector')?.addEventListener('change', (e) => {
+            if (e.target.value) {
+                renderPekerjaListForInvoice(e.target.value);
+            } else {
+                document.getElementById('selected-invoice-info').classList.add('hidden');
+                document.getElementById('pekerja-list').innerHTML = '<div class="text-center text-gray-500 py-8">Pilih invoice terlebih dahulu</div>';
+            }
+        });
+        
+        // Tab Navigation
+        const btns = document.querySelectorAll('.tab-btn');
+        const allSections = document.querySelectorAll('.main-section');
+        btns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                btns.forEach(b => { b.classList.remove('active-tab'); b.style.opacity = '0.8'; });
+                btn.classList.add('active-tab'); btn.style.opacity = '1';
+                allSections.forEach(s => s.classList.add('hidden'));
+                document.getElementById(btn.getAttribute('data-target')).classList.remove('hidden');
+                if(btn.getAttribute('data-target') === 'section-upah') {
+                    updateInvoiceSelectors();
+                }
+            });
+        });
+
+        // Dark Mode
+        const darkToggle = document.getElementById('darkmode-toggle');
+        if(localStorage.getItem('darkMode') === 'true') document.body.classList.add('dark');
+        darkToggle?.addEventListener('click', () => {
+            document.body.classList.toggle('dark');
+            localStorage.setItem('darkMode', document.body.classList.contains('dark'));
+            const icon = darkToggle.querySelector('i');
+            if(icon) icon.classList.toggle('fa-moon'), icon.classList.toggle('fa-sun');
+        });
+
+        document.getElementById('help-btn')?.addEventListener('click', () => {
+            alert("📋 PANDUAN SISTEM:\n\n• INVOICE: Isi data → klik Simpan Invoice\n• Pilih invoice dari dropdown untuk edit/hapus\n• UPAH: Pilih invoice → tambah pekerja (upah otomatis rata)\n• Isi nama pekerja manual\n• Export/Import: icon di header\n• Cetak PDF: tombol di setiap menu");
+        });
+
+        // PWA Install
+        let deferredPrompt = null;
+        const installBtn = document.getElementById('install-btn');
+        window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; installBtn.classList.remove('hidden'); });
+        installBtn.addEventListener('click', async () => { if(deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; installBtn.classList.add('hidden'); } });
+        
+        if ('serviceWorker' in navigator) { 
+            navigator.serviceWorker.register('sw.js').catch(() => {}); 
+        }
+        
+        function updateOnlineStatus() { document.getElementById('offline-badge').classList.toggle('show', !navigator.onLine); }
+        window.addEventListener('online', updateOnlineStatus); 
+        window.addEventListener('offline', updateOnlineStatus); 
+        updateOnlineStatus();
+        
+        window.addEventListener('load', loadData);
+    </script>
+</body>
+</html>
